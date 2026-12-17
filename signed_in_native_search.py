@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Search with the local Claude Code, Codex and Grok Build login."""
+"""必须先登录对应账号，认证完成后才能调用原生搜索。Search with the local Claude Code, Codex and Grok Build login."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -80,8 +80,8 @@ def add_query_options(parser: argparse.ArgumentParser) -> None:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        prog="union_search_cli.py",
-        description="Search with the local Claude Code, Codex and Grok Build accounts.",
+        prog="signed_in_native_search.py",
+        description="必须先登录对应账号，认证完成后才能调用原生搜索。Search with the local Claude Code, Codex and Grok Build accounts; unauthenticated calls fail without switching backends.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 

@@ -1,6 +1,10 @@
-# union-search-cli
+# signed-in-native-search
 
-把本机已登录的 Claude Code、Codex 和 Grok Build 的搜索能力封装成一个命令行工具。每次查询只调用指定的本机后端，不配置搜索 API Key，不切换到其他搜索服务。
+**登录态 AI 原生搜索**
+
+必须先登录对应账号，认证完成后才能调用原生搜索。未登录时无法调用原生搜索，命令行返回 `ok: false` 和零条结果，不会切换到其他后端。
+
+本项目把本机已登录的 Claude Code、Codex 和 Grok Build 的搜索能力封装成一个命令行工具。每次查询只调用指定的本机后端，不配置搜索 API Key。
 
 ## 覆盖能力
 
@@ -17,20 +21,20 @@ Claude Code 与 Grok Build 的搜索通过本机 CLI 完成，Codex 使用账号
 需要 Python 3.10+，运行时没有第三方 Python 依赖。
 
 ```bash
-python union_search_cli.py list --pretty
-python union_search_cli.py doctor --platforms claude_code codex grok_build --pretty
-python union_search_cli.py platform claude_code "SQLite WAL 官方文档" --limit 3 --timeout 180 --pretty --fail-on-platform-error
-python union_search_cli.py platform codex "Python asyncio TaskGroup 官方文档" --limit 3 --timeout 180 --pretty --fail-on-platform-error
-python union_search_cli.py platform grok_build "SQLite WAL 官方文档" --limit 3 --timeout 180 --pretty --fail-on-platform-error
-python union_search_cli.py search "Python asyncio TaskGroup 官方文档" --group ai_tools --limit 2 --timeout 180 --pretty --fail-on-platform-error
+python signed_in_native_search.py list --pretty
+python signed_in_native_search.py doctor --platforms claude_code codex grok_build --pretty
+python signed_in_native_search.py platform claude_code "SQLite WAL 官方文档" --limit 3 --timeout 180 --pretty --fail-on-platform-error
+python signed_in_native_search.py platform codex "Python asyncio TaskGroup 官方文档" --limit 3 --timeout 180 --pretty --fail-on-platform-error
+python signed_in_native_search.py platform grok_build "SQLite WAL 官方文档" --limit 3 --timeout 180 --pretty --fail-on-platform-error
+python signed_in_native_search.py search "Python asyncio TaskGroup 官方文档" --group ai_tools --limit 2 --timeout 180 --pretty --fail-on-platform-error
 ```
 
-`search` 默认同时调用三个后端，也可用 `--platforms` 选择其中的子集。`--group ai_tools` 用于兼容 UniSearch 的调用方式。默认不限制返回条数，`--limit 0` 同样表示不限；正整数 `--limit N` 设置每个后端的上限。实际数量仍受搜索端点、模型输出窗口、工具轮次和超时约束。
+`search` 默认同时调用三个后端，也可用 `--platforms` 选择其中的子集。`--group ai_tools` 为兼容调用方式保留的分组参数。默认不限制返回条数，`--limit 0` 同样表示不限；正整数 `--limit N` 设置每个后端的上限。实际数量仍受搜索端点、模型输出窗口、工具轮次和超时约束。
 
 时间与域名条件通过 `--param` 传递：
 
 ```bash
-python union_search_cli.py platform codex "Python releases" --limit 3 --param recency_days=7 --param domains=python.org,docs.python.org --pretty
+python signed_in_native_search.py platform codex "Python releases" --limit 3 --param recency_days=7 --param domains=python.org,docs.python.org --pretty
 ```
 
 `recency_days` 必须为正整数，`domains` 为逗号分隔域名。Claude Code 与 Grok Build 通过提示词传递这些条件，Codex 直接传入搜索请求。未知参数会被拒绝。
